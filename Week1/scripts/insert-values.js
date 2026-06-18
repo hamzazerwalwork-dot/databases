@@ -2,11 +2,11 @@ import { Client } from 'pg';
 
 // Database connection configuration
 const config = {
-  host: 'localhost',
-  user: 'hyfuser',
-  password: 'hyfpassword',
-  database: 'hy',
-  port: 5432,
+  host: process.env.PGHOST || 'localhost',
+  user: process.env.PGUSER || 'hyfuser',
+  password: process.env.PGPASSWORD,
+  database: process.env.PGDATABASE || 'hy',
+  port: Number(process.env.PGPORT) || 5432,
 };
 
 const client = new Client(config);

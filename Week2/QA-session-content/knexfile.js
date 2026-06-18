@@ -4,11 +4,11 @@ export default {
   development: {
     client: 'pg',
     connection: {
-      host: 'localhost',
-      port: 5432,
-      user: 'hyfuser',
-      password: 'hyfpassword',
-      database: 'userdb'
+      host: process.env.PGHOST || 'localhost',
+      port: Number(process.env.PGPORT) || 5432,
+      user: process.env.PGUSER || 'hyfuser',
+      password: process.env.PGPASSWORD,
+      database: process.env.PGDATABASE || 'userdb'
     },
     seeds: {
       directory: new URL('./seeds', import.meta.url).pathname
