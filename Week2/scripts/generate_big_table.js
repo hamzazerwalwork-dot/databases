@@ -10,7 +10,7 @@ const config = {
 
 const client = new Client(config);
 
-async function seedDatabase() {
+export async function seedDatabase(pgClient = client) {
   const CREATE_TABLE = `
     CREATE TABLE IF NOT EXISTS big (
       id_pk SERIAL PRIMARY KEY,
@@ -18,14 +18,14 @@ async function seedDatabase() {
     )`;
 
   try {
-    await client.connect();
+    await pgClient.connect();
     console.log('Connected to PostgreSQL database!');
     
-    await client.query(CREATE_TABLE);
+    await pgClient.query(CREATE_TABLE);
     console.log('Table created successfully');
     
     // Clear existing data
-    await client.query('TRUNCATE TABLE big RESTART IDENTITY');
+    await pgClient.query('TRUNCATE TABLE big RESTART IDENTITY');
     console.log('Table cleared');
 
     // Insert data in batches for better performance
@@ -43,54 +43,59 @@ async function seedDatabase() {
       }
       
       const insertQuery = `INSERT INTO big(number) VALUES ${placeholders.join(', ')}`;
-      await client.query(insertQuery, values);
+      await pgClient.query(insertQuery, values);
       console.log(`Inserted batch: ${i*batchSize + 1} to ${i*batchSize + batchSize}`);
     }
     
     console.log('Database seeding completed!');
   } catch (error) {
     console.error('Error seeding database:', error);
+    throw error;
   }
 }
 
-async function performanceQueries() {
+export async function performanceQueries(pgClient = client) {
   try {
     // Clear Postgres cache before running each test
-    await client.query('DISCARD ALL');
+    await pgClient.query('DISCARD ALL');
 
     // Query with primary key (should be fast)
     console.time("Execution time with a primary key: ");
-    await client.query('SELECT * FROM big WHERE id_pk = $1', [230]);
+    await pgClient.query('SELECT * FROM big WHERE id_pk = $1', [230]);
     console.timeEnd("Execution time with a primary key: ");
 
     // Query without index (should be slower)
-    await client.query('DISCARD ALL');
+    await pgClient.query('DISCARD ALL');
     console.time("Execution time with no index: ");
-    await client.query('SELECT * FROM big WHERE number = $1', [89199]);
+    await pgClient.query('SELECT * FROM big WHERE number = $1', [89199]);
     console.timeEnd("Execution time with no index: ");
     
     // Create index on number column for comparison
     console.log('Creating index on number column...');
-    await client.query('CREATE INDEX IF NOT EXISTS idx_big_number ON big(number)');
+    await pgClient.query('CREATE INDEX IF NOT EXISTS idx_big_number ON big(number)');
     
     // Query with index (should be fast again)
-    await client.query('DISCARD ALL');
+    await pgClient.query('DISCARD ALL');
     console.time("Execution time with index on number: ");
-    await client.query('SELECT * FROM big WHERE number = $1', [4230]);
+    await pgClient.query('SELECT * FROM big WHERE number = $1', [4230]);
     console.timeEnd("Execution time with index on number: ");
 
   } catch (error) {
     console.error('Error in performance queries:', error);
+    throw error;
   } finally {
-    await client.end();
+    await pgClient.end();
   }
 }
 
 // Execute the functions
-seedDatabase()
-  .then(() => performanceQueries())
-  .catch(error => {
-    console.error('Application error:', error);
-    client.end();
-  });
+const isMainModule = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'));
+if (isMainModule) {
+  seedDatabase()
+    .then(() => performanceQueries())
+    .catch(error => {
+      console.error('Application error:', error);
+      client.end();
+    });
+}
 

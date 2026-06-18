@@ -11,25 +11,30 @@ const config = {
 
 const client = new Client(config);
 
-async function selectAll() {
+export async function selectAll(pgClient = client) {
   try {
-    await client.connect();
+    await pgClient.connect();
     console.log('Connected to PostgreSQL database!');
     
     const selectQuery = "SELECT * FROM student";
     
     console.log("Going to run:", selectQuery);
-    const result = await client.query(selectQuery);
+    const result = await pgClient.query(selectQuery);
     
     console.log('Query results:');
     result.rows.forEach((row, index) => {
       console.log(`Row ${index}:`, row);
     });
+    return result.rows;
   } catch (error) {
     console.error('Error executing query:', error);
+    throw error;
   } finally {
-    await client.end();
+    await pgClient.end();
   }
 }
 
-selectAll();
+const isMainModule = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'));
+if (isMainModule) {
+  selectAll();
+}

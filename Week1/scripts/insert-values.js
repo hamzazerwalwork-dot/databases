@@ -11,9 +11,9 @@ const config = {
 
 const client = new Client(config);
 
-async function insertValues() {
+export async function insertValues(pgClient = client) {
   try {
-    await client.connect();
+    await pgClient.connect();
     console.log('Connected to PostgreSQL database!');
     
     // First ensure the employees table exists
@@ -27,7 +27,7 @@ async function insertValues() {
       )
     `;
     
-    await client.query(createTableQuery);
+    await pgClient.query(createTableQuery);
     console.log('Employees table ready');
     
     const insertQueries = [
@@ -43,14 +43,18 @@ async function insertValues() {
     
     for (const query of insertQueries) {
       console.log("Going to run:", query.text, "with values:", query.values);
-      const result = await client.query(query);
+      const result = await pgClient.query(query);
       console.log("Insert successful, affected rows:", result.rowCount);
     }
   } catch (error) {
     console.error('Error inserting values:', error);
+    throw error;
   } finally {
-    await client.end();
+    await pgClient.end();
   }
 }
 
-insertValues();
+const isMainModule = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'));
+if (isMainModule) {
+  insertValues();
+}

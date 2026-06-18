@@ -21,23 +21,7 @@ const seedDatabase = async (client) => {
     await bobRossCollection.deleteMany({});
 
     // Convert data to array version of elements
-    const documents = data.map((dataItem) => {
-      const { EPISODE, TITLE } = dataItem;
-
-      const depictionElementKeys = Object.keys(dataItem).filter(
-        (key) => !["EPISODE", "TITLE"].includes(key)
-      );
-      const depictionElements = depictionElementKeys.filter(
-        (key) => dataItem[key] === 1
-      );
-
-      return {
-        episode: EPISODE,
-        // Remove the extra quotation marks
-        title: TITLE.replaceAll('"', ""),
-        elements: depictionElements,
-      };
-    });
+    const documents = transformData(data);
 
     // Add our documents
     await bobRossCollection.insertMany(documents);
@@ -46,6 +30,27 @@ const seedDatabase = async (client) => {
   }
 };
 
+const transformData = (data) => {
+  return data.map((dataItem) => {
+    const { EPISODE, TITLE } = dataItem;
+
+    const depictionElementKeys = Object.keys(dataItem).filter(
+      (key) => !["EPISODE", "TITLE"].includes(key)
+    );
+    const depictionElements = depictionElementKeys.filter(
+      (key) => dataItem[key] === 1
+    );
+
+    return {
+      episode: EPISODE,
+      // Remove the extra quotation marks
+      title: TITLE.replaceAll('"', ""),
+      elements: depictionElements,
+    };
+  });
+};
+
 module.exports = {
   seedDatabase,
+  transformData,
 };
