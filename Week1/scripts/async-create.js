@@ -80,6 +80,7 @@ async function seedDatabase() {
     console.log('Database seeded successfully!');
   } catch (error) {
     console.error('Error seeding database:', error);
+    process.exitCode = 1;
   } finally {
     await client.end();
   }

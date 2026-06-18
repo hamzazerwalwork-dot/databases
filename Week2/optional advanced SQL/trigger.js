@@ -58,7 +58,8 @@ async function seedDatabase() {
     await execQuery(CREATE_TRIGGER);
     console.log('Trigger created successfully');
   } catch (error) {
-    console.error('Error creating trigger:', error.message);
+    console.error('Error creating trigger:', error);
+    process.exitCode = 1;
   } finally {
     await pool.end();
   }

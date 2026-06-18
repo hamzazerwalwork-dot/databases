@@ -50,6 +50,7 @@ async function seedDatabase() {
     console.log('Database seeding completed!');
   } catch (error) {
     console.error('Error seeding database:', error);
+    throw error;
   }
 }
 
@@ -91,6 +92,7 @@ seedDatabase()
   .then(() => performanceQueries())
   .catch(error => {
     console.error('Application error:', error);
+    process.exitCode = 1;
     client.end();
   });
 

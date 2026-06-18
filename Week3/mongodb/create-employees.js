@@ -24,7 +24,8 @@ async function seedDatabase() {
       .insertOne(emp2);
     console.log(result2);
   } catch (error) {
-    console.error(error);
+    console.error('Error seeding employees:', error);
+    process.exitCode = 1;
   } finally {
     await client.close();
   }
