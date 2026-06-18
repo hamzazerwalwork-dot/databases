@@ -47,6 +47,7 @@ async function performTransaction() {
 
   } catch (error) {
     console.error('Error in transaction:', error);
+    process.exitCode = 1;
   } finally {
     await client.end();
   }

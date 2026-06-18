@@ -48,6 +48,7 @@ async function insertValues() {
     }
   } catch (error) {
     console.error('Error inserting values:', error);
+    process.exitCode = 1;
   } finally {
     await client.end();
   }

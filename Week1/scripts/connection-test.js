@@ -20,6 +20,7 @@ async function testConnection() {
     console.log('The solution is:', result.rows[0].solution);
   } catch (error) {
     console.error('Connection error:', error);
+    process.exitCode = 1;
   } finally {
     await client.end();
   }

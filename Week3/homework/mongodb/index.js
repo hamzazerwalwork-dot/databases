@@ -114,9 +114,10 @@ async function main() {
     await deleteEpisodeExercise(client);
   } catch (err) {
     console.error(err);
+    process.exitCode = 1;
   } finally {
     // Always close the connection at the end
-    client.close();
+    await client.close();
   }
 }
 

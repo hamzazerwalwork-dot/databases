@@ -12,6 +12,9 @@ exports.seed = async function (knex) {
     const response = await fetch('https://api.github.com/repos/HackYourFuture/databases/pulls', {
         headers: {'Content-Type': 'application/json'}
     });
+    if (!response.ok) {
+        throw new Error(`GitHub API error: ${response.status} ${response.statusText}`);
+    }
     const pullRequests = await response.json();
 
     let logins = [...new Set(pullRequests.map((pr) => { return pr.user.login }) )];
@@ -20,6 +23,10 @@ exports.seed = async function (knex) {
         const response = await fetch('https://api.github.com/users/' + login, {
             headers: {'Content-Type': 'application/json'}
         });
+        if (!response.ok) {
+            console.error(`Failed to fetch profile for ${login}: ${response.status} ${response.statusText}`);
+            return;
+        }
 
         const profile = await response.json();
         fakeUsers.push({

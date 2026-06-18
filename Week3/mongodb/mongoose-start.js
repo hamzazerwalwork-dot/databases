@@ -1,6 +1,9 @@
 // This code is inspired from https://mongoosejs.com/docs/index.html
 const mongoose = require('mongoose');
-main().catch(err => console.log(err));
+main().catch(err => {
+  console.error(err);
+  process.exitCode = 1;
+});
 
 async function main() {
   await mongoose.connect('mongodb://127.0.0.1:27017/test');
@@ -23,4 +26,6 @@ async function main() {
   // Find all documents
   const res = await Kitten.find();
   console.log(res);
+
+  await mongoose.disconnect();
 }
