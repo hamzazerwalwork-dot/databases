@@ -3,11 +3,11 @@ import { Client } from 'pg';
 
 // Database connection configuration
 const config = {
-  host: 'localhost',
-  user: 'hyfuser',
-  password: 'hyfpassword',
-  database: 'company',
-  port: 5432,
+  host: process.env.PGHOST || 'localhost',
+  user: process.env.PGUSER || 'hyfuser',
+  password: process.env.PGPASSWORD,
+  database: process.env.PGDATABASE || 'company',
+  port: Number(process.env.PGPORT) || 5432,
 };
 
 const client = new Client(config);
@@ -57,12 +57,10 @@ async function queryDatabase() {
 
     // 1. VULNERABLE: Direct string concatenation (DON'T DO THIS!)
     console.log('1. VULNERABLE APPROACH (demonstrates the problem):');
-    const vulnerableQuery = `SELECT * FROM employees WHERE employee_id = ${inputNumber}`;
+    const vulnerableQuery = "SELECT * FROM employees WHERE employee_id = " + String(inputNumber);
     console.log('Query:', vulnerableQuery);
-    console.log('⚠️  This is vulnerable to SQL injection!\n');
-    
-    // Don't actually execute the vulnerable query in production
-    // await client.query(vulnerableQuery);
+    console.log('WARNING: This query is vulnerable to SQL injection!');
+    console.log('It is shown here for educational purposes ONLY — never execute queries built this way.\n');
 
     // 2. SAFE: Using parameterized queries (DO THIS!)
     console.log('2. SAFE APPROACH (using parameterized queries):');

@@ -1,11 +1,11 @@
 const { Pool } = require('pg');
 
 const pool = new Pool({
-  host: 'localhost',
-  user: 'hyfuser',
-  password: 'hyfpassword',
-  database: 'test',
-  port: 5432,
+  host: process.env.PGHOST || 'localhost',
+  user: process.env.PGUSER || 'hyfuser',
+  password: process.env.PGPASSWORD,
+  database: process.env.PGDATABASE || 'test',
+  port: Number(process.env.PGPORT) || 5432,
 });
 
 const execQuery = async (query, params = []) => {
