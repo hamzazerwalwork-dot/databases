@@ -1,12 +1,7 @@
 const { Pool } = require('pg');
+const { createPgConfig } = require('../../shared/pg-connection.cjs');
 
-const pool = new Pool({
-  host: 'localhost',
-  user: 'hyfuser',
-  password: 'hyfpassword',
-  database: 'test',
-  port: 5432,
-});
+const pool = new Pool(createPgConfig('test'));
 
 const execQuery = async (query, params = []) => {
   const client = await pool.connect();

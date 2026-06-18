@@ -1,15 +1,5 @@
 import { Client } from 'pg';
-
-// Database connection configuration
-const config = {
-  host: 'localhost',
-  user: 'hyfuser',
-  password: 'hyfpassword',
-  database: 'userdb',
-  port: 5432,
-};
-
-const client = new Client(config);
+import { createPgConfig, withPgClient } from '../../shared/pg-connection.js';
 
 async function seedDatabase() {
   const CREATE_STUDENTS_TABLE = `
@@ -47,10 +37,7 @@ async function seedDatabase() {
     },
   ];
 
-  try {
-    await client.connect();
-    console.log('Connected to PostgreSQL database!');
-
+  await withPgClient(new Client(createPgConfig('userdb')), async (client) => {
     // Create tables
     await client.query(CREATE_STUDENTS_TABLE);
     console.log('Students table created successfully');
@@ -78,11 +65,7 @@ async function seedDatabase() {
     }
 
     console.log('Database seeded successfully!');
-  } catch (error) {
-    console.error('Error seeding database:', error);
-  } finally {
-    await client.end();
-  }
+  });
 }
 
 seedDatabase();

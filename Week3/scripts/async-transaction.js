@@ -1,21 +1,8 @@
 import { Client } from 'pg';
-
-// Database connection configuration
-const config = {
-  host: 'localhost',
-  user: 'hyfuser',
-  password: 'hyfpassword',
-  database: 'userdb',
-  port: 5432,
-};
-
-const client = new Client(config);
+import { createPgConfig, withPgClient } from '../../shared/pg-connection.js';
 
 async function performTransaction() {
-  try {
-    await client.connect();
-    console.log('Connected to PostgreSQL database!');
-
+  await withPgClient(new Client(createPgConfig('userdb')), async (client) => {
     // Begin transaction
     await client.query('BEGIN');
     console.log('Transaction started');
@@ -44,12 +31,7 @@ async function performTransaction() {
       console.error('Transaction rolled back due to error:', transactionError);
       throw transactionError;
     }
-
-  } catch (error) {
-    console.error('Error in transaction:', error);
-  } finally {
-    await client.end();
-  }
+  });
 }
 
 performTransaction();

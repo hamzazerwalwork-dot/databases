@@ -1,16 +1,6 @@
 import prompt from 'prompt';
 import { Client } from 'pg';
-
-// Database connection configuration
-const config = {
-  host: 'localhost',
-  user: 'hyfuser',
-  password: 'hyfpassword',
-  database: 'company',
-  port: 5432,
-};
-
-const client = new Client(config);
+import { createPgConfig, withPgClient } from '../../shared/pg-connection.js';
 
 const getInput = (schema) => {
   return new Promise((resolve, reject) => {
@@ -22,10 +12,7 @@ const getInput = (schema) => {
 };
 
 async function queryDatabase() {
-  try {
-    await client.connect();
-    console.log('Connected to PostgreSQL database!');
-    
+  await withPgClient(new Client(createPgConfig('company')), async (client) => {
     // Ensure employees table exists for demonstration
     await client.query(`
       CREATE TABLE IF NOT EXISTS employees (
@@ -86,12 +73,7 @@ async function queryDatabase() {
     console.log('✅ Never directly concatenate user input into SQL strings');
     console.log('✅ PostgreSQL automatically escapes parameters');
     console.log('\nTry entering: 101 OR 1=1 -- to see how parameterized queries prevent injection');
-
-  } catch (error) {
-    console.error('Database error:', error);
-  } finally {
-    await client.end();
-  }
+  });
 }
 
 queryDatabase();
