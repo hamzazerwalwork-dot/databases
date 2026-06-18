@@ -11,45 +11,49 @@ const config = {
 
 const client = new Client(config);
 
-async function performTransaction() {
+export async function performTransaction(pgClient = client) {
   try {
-    await client.connect();
+    await pgClient.connect();
     console.log('Connected to PostgreSQL database!');
 
     // Begin transaction
-    await client.query('BEGIN');
+    await pgClient.query('BEGIN');
     console.log('Transaction started');
 
     try {
       // Update student grades within transaction
-      const result1 = await client.query(
+      const result1 = await pgClient.query(
         'UPDATE students SET grade = $1 WHERE student_number = $2', 
         [10, 4444]
       );
       console.log(`Updated ${result1.rowCount} row(s) - Student 4444 grade to 10`);
 
-      const result2 = await client.query(
+      const result2 = await pgClient.query(
         'UPDATE students SET grade = $1 WHERE student_number = $2', 
         [2, 3333]
       );
       console.log(`Updated ${result2.rowCount} row(s) - Student 3333 grade to 2`);
 
       // Commit the transaction
-      await client.query('COMMIT');
+      await pgClient.query('COMMIT');
       console.log('Transaction committed successfully');
 
     } catch (transactionError) {
       // Rollback transaction on error
-      await client.query('ROLLBACK');
+      await pgClient.query('ROLLBACK');
       console.error('Transaction rolled back due to error:', transactionError);
       throw transactionError;
     }
 
   } catch (error) {
     console.error('Error in transaction:', error);
+    throw error;
   } finally {
-    await client.end();
+    await pgClient.end();
   }
 }
 
-performTransaction();
+const isMainModule = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'));
+if (isMainModule) {
+  performTransaction();
+}

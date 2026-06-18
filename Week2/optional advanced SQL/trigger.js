@@ -8,8 +8,8 @@ const pool = new Pool({
   port: 5432,
 });
 
-const execQuery = async (query, params = []) => {
-  const client = await pool.connect();
+const execQuery = exports.execQuery = async (query, params = [], dbPool = pool) => {
+  const client = await dbPool.connect();
   try {
     const result = await client.query(query, params);
     return result;
@@ -18,7 +18,7 @@ const execQuery = async (query, params = []) => {
   }
 };
 
-async function seedDatabase() {
+async function seedDatabase(dbPool = pool) {
   /*
   In PostgreSQL, we first create a function that contains the trigger logic,
   then create a trigger that calls this function.
@@ -51,17 +51,22 @@ async function seedDatabase() {
 
   try {
     // Create the trigger function first
-    await execQuery(CREATE_TRIGGER_FUNCTION);
+    await execQuery(CREATE_TRIGGER_FUNCTION, [], dbPool);
     console.log('Trigger function created successfully');
     
     // Then create the trigger
-    await execQuery(CREATE_TRIGGER);
+    await execQuery(CREATE_TRIGGER, [], dbPool);
     console.log('Trigger created successfully');
   } catch (error) {
     console.error('Error creating trigger:', error.message);
+    throw error;
   } finally {
-    await pool.end();
+    await dbPool.end();
   }
 }
 
-seedDatabase();
+exports.seedDatabase = seedDatabase;
+
+if (require.main === module) {
+  seedDatabase();
+}

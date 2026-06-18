@@ -11,7 +11,7 @@ const config = {
 
 const client = new Client(config);
 
-async function seedDatabase() {
+export async function seedDatabase(pgClient = client) {
   const CREATE_STUDENTS_TABLE = `
     CREATE TABLE IF NOT EXISTS students (
       student_number INTEGER PRIMARY KEY,
@@ -48,14 +48,14 @@ async function seedDatabase() {
   ];
 
   try {
-    await client.connect();
+    await pgClient.connect();
     console.log('Connected to PostgreSQL database!');
 
     // Create tables
-    await client.query(CREATE_STUDENTS_TABLE);
+    await pgClient.query(CREATE_STUDENTS_TABLE);
     console.log('Students table created successfully');
     
-    await client.query(CREATE_TEACHERS_TABLE);
+    await pgClient.query(CREATE_TEACHERS_TABLE);
     console.log('Teachers table created successfully');
 
     for (const student of students) {
@@ -81,13 +81,13 @@ async function seedDatabase() {
         student.gender
       ];
       
-      await client.query(insertQuery, values);
+      await pgClient.query(insertQuery, values);
       console.log(`Inserted/Updated student: ${student.student_name}`);
     }
 
     // Add a SELECT query to show the results
     const selectQuery = 'SELECT * FROM students ORDER BY student_number';
-    const result = await client.query(selectQuery);
+    const result = await pgClient.query(selectQuery);
     
     console.log('\nCurrent students in the database:');
     result.rows.forEach(row => {
@@ -97,9 +97,13 @@ async function seedDatabase() {
     console.log('\nDatabase seeded successfully!');
   } catch (error) {
     console.error('Error seeding database:', error);
+    throw error;
   } finally {
-    await client.end();
+    await pgClient.end();
   }
 }
 
-seedDatabase();
+const isMainModule = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'));
+if (isMainModule) {
+  seedDatabase();
+}

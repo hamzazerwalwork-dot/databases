@@ -11,18 +11,23 @@ const config = {
 
 const client = new Client(config);
 
-async function testConnection() {
+export async function testConnection(pgClient = client) {
   try {
-    await client.connect();
+    await pgClient.connect();
     console.log('Connected to PostgreSQL database!');
     
-    const result = await client.query('SELECT 1 + 1 AS solution');
+    const result = await pgClient.query('SELECT 1 + 1 AS solution');
     console.log('The solution is:', result.rows[0].solution);
+    return result.rows[0].solution;
   } catch (error) {
     console.error('Connection error:', error);
+    throw error;
   } finally {
-    await client.end();
+    await pgClient.end();
   }
 }
 
-testConnection();
+const isMainModule = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'));
+if (isMainModule) {
+  testConnection();
+}

@@ -12,7 +12,7 @@ const config = {
 
 const client = new Client(config);
 
-const getInput = (schema) => {
+export const getInput = (schema) => {
   return new Promise((resolve, reject) => {
     prompt.get(schema, (err, result) => {
       if (err) reject(err);
@@ -21,13 +21,13 @@ const getInput = (schema) => {
   });
 };
 
-async function queryDatabase() {
+export async function queryDatabase(pgClient = client, inputNumber = null) {
   try {
-    await client.connect();
+    await pgClient.connect();
     console.log('Connected to PostgreSQL database!');
     
     // Ensure employees table exists for demonstration
-    await client.query(`
+    await pgClient.query(`
       CREATE TABLE IF NOT EXISTS employees (
         employee_id SERIAL PRIMARY KEY,
         name VARCHAR(100),
@@ -37,9 +37,9 @@ async function queryDatabase() {
     `);
     
     // Insert some sample data if not exists
-    const checkData = await client.query('SELECT COUNT(*) FROM employees');
+    const checkData = await pgClient.query('SELECT COUNT(*) FROM employees');
     if (parseInt(checkData.rows[0].count) === 0) {
-      await client.query(`
+      await pgClient.query(`
         INSERT INTO employees (employee_id, name, salary, department) VALUES
         (101, 'John Doe', 50000, 'Engineering'),
         (102, 'Jane Smith', 60000, 'Marketing'),
@@ -48,10 +48,11 @@ async function queryDatabase() {
       console.log('Sample data inserted');
     }
 
-    prompt.start();
-    
-    const result = await getInput(['employee_number']);
-    const inputNumber = result.employee_number;
+    if (inputNumber === null) {
+      prompt.start();
+      const result = await getInput(['employee_number']);
+      inputNumber = result.employee_number;
+    }
 
     console.log('\n=== SQL Injection Demonstration ===\n');
 
@@ -59,10 +60,10 @@ async function queryDatabase() {
     console.log('1. VULNERABLE APPROACH (demonstrates the problem):');
     const vulnerableQuery = `SELECT * FROM employees WHERE employee_id = ${inputNumber}`;
     console.log('Query:', vulnerableQuery);
-    console.log('⚠️  This is vulnerable to SQL injection!\n');
+    console.log('This is vulnerable to SQL injection!\n');
     
     // Don't actually execute the vulnerable query in production
-    // await client.query(vulnerableQuery);
+    // await pgClient.query(vulnerableQuery);
 
     // 2. SAFE: Using parameterized queries (DO THIS!)
     console.log('2. SAFE APPROACH (using parameterized queries):');
@@ -70,7 +71,7 @@ async function queryDatabase() {
     console.log('Query template:', safeQuery);
     console.log('Parameter:', inputNumber);
     
-    const queryResult = await client.query(safeQuery, [inputNumber]);
+    const queryResult = await pgClient.query(safeQuery, [inputNumber]);
     
     if (queryResult.rows.length > 0) {
       console.log('\nResults:');
@@ -82,16 +83,21 @@ async function queryDatabase() {
     }
 
     console.log('\n=== Key Points ===');
-    console.log('✅ Always use parameterized queries ($1, $2, etc.)');
-    console.log('✅ Never directly concatenate user input into SQL strings');
-    console.log('✅ PostgreSQL automatically escapes parameters');
+    console.log('Always use parameterized queries ($1, $2, etc.)');
+    console.log('Never directly concatenate user input into SQL strings');
+    console.log('PostgreSQL automatically escapes parameters');
     console.log('\nTry entering: 101 OR 1=1 -- to see how parameterized queries prevent injection');
 
+    return queryResult;
   } catch (error) {
     console.error('Database error:', error);
+    throw error;
   } finally {
-    await client.end();
+    await pgClient.end();
   }
 }
 
-queryDatabase();
+const isMainModule = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/'));
+if (isMainModule) {
+  queryDatabase();
+}
