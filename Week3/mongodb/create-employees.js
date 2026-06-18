@@ -1,10 +1,8 @@
-const MongoClient = require("mongodb").MongoClient;
-const url = "mongodb://127.0.0.1:27017/";
+const { MongoClient } = require("mongodb");
+const { MONGO_DEFAULT_URL, withMongoClient } = require("../../shared/mongo-connection.cjs");
 
 async function seedDatabase() {
-  const client = new MongoClient(url);
-  try {
-    await client.connect();
+  await withMongoClient(new MongoClient(MONGO_DEFAULT_URL), async (client) => {
     const emp1 = {
       Id: 101,
       Name: "Mohammed Ali",
@@ -23,11 +21,7 @@ async function seedDatabase() {
       .collection("employees")
       .insertOne(emp2);
     console.log(result2);
-  } catch (error) {
-    console.error(error);
-  } finally {
-    await client.close();
-  }
+  });
 }
 
 seedDatabase();

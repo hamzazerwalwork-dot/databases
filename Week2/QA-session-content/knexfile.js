@@ -1,15 +1,11 @@
 // Update with your config settings.
 
+import { createPgConfig } from '../../shared/pg-connection.js';
+
 export default {
   development: {
     client: 'pg',
-    connection: {
-      host: 'localhost',
-      port: 5432,
-      user: 'hyfuser',
-      password: 'hyfpassword',
-      database: 'userdb'
-    },
+    connection: createPgConfig('userdb'),
     seeds: {
       directory: new URL('./seeds', import.meta.url).pathname
     },

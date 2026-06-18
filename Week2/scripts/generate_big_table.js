@@ -1,14 +1,7 @@
 import { Client } from 'pg';
+import { createPgConfig } from '../../shared/pg-connection.js';
 
-const config = {
-  host: 'localhost',
-  user: 'hyfuser',
-  password: 'hyfpassword',
-  database: 'big',
-  port: 5432,
-};
-
-const client = new Client(config);
+const client = new Client(createPgConfig('big'));
 
 async function seedDatabase() {
   const CREATE_TABLE = `
@@ -93,4 +86,3 @@ seedDatabase()
     console.error('Application error:', error);
     client.end();
   });
-

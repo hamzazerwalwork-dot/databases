@@ -1,21 +1,8 @@
 import { Client } from 'pg';
-
-// Database connection configuration
-const config = {
-  host: 'localhost',
-  user: 'hyfuser',
-  password: 'hyfpassword',
-  database: 'hy',
-  port: 5432,
-};
-
-const client = new Client(config);
+import { createPgConfig, withPgClient } from '../../shared/pg-connection.js';
 
 async function insertValues() {
-  try {
-    await client.connect();
-    console.log('Connected to PostgreSQL database!');
-    
+  await withPgClient(new Client(createPgConfig('hy')), async (client) => {
     // First ensure the employees table exists
     const createTableQuery = `
       CREATE TABLE IF NOT EXISTS employees (
@@ -46,11 +33,7 @@ async function insertValues() {
       const result = await client.query(query);
       console.log("Insert successful, affected rows:", result.rowCount);
     }
-  } catch (error) {
-    console.error('Error inserting values:', error);
-  } finally {
-    await client.end();
-  }
+  });
 }
 
 insertValues();
